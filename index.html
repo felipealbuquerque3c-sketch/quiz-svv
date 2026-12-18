@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafio Operações SVV</title>
+<meta name="claude:search" content="Quiz de desafio para a equipe de operações de um shopping, com perguntas de múltipla escolha sobre o shopping e sobre regras de obras de lojas (mezanino, sprinklers, letreiros, elétrica, ar-condicionado, hidráulica). O jogador digita o nome, escolhe temas e até 15 perguntas, responde contra o relógio, vê a explicação de cada resposta e entra num ranking online da equipe, atualizado ao vivo. Visual verde-petróleo com detalhes em verde-claro, estilo game show corporativo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:light-dark(#00464b,#002f33);--bg2:light-dark(#066377,#03434f);--card:light-dark(#0b5761,#063c43);--line:light-dark(#2a7480,#1d5a63);--ink:#fff;--mute:#b9d4d6;--acc:#6cc680;--acc-ink:#003a2a;--bad:#ff8a7a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;flex-direction:column;line-height:1}
+.brand small{font-size:14px;color:var(--mute)}
+.brand b{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.allos{font-weight:800;font-size:22px;letter-spacing:.04em}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px)}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 12px;font-weight:800}
+p{margin:0 0 14px}
+.mute{color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+.art{width:100%;height:auto;border-radius:20px;display:block}
+label.f{display:block;font-weight:600;margin:18px 0 6px}
+input[type=text]{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:17px}
+input[type=text]::placeholder{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:transparent;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.go{margin-top:24px;min-height:56px;padding:12px 32px;border:0;border-radius:14px;background:var(--acc);color:var(--acc-ink);font-weight:800;font-size:19px}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.ghost{min-height:48px;padding:10px 22px;border-radius:12px;border:2px solid var(--line);background:transparent;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}.row .go{margin-top:0}
+.hint{font-size:14px;color:var(--mute);margin-top:10px}
+/* jogo */
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px}
+.stat{display:flex;gap:22px;flex-wrap:wrap}
+.stat div{line-height:1.1}.stat small{display:block;font-size:13px;color:var(--mute)}.stat b{font-size:26px;font-weight:800}
+.bar{height:8px;border-radius:9px;background:var(--card);overflow:hidden;margin-bottom:22px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.timer{height:6px;border-radius:9px;background:var(--card);overflow:hidden;margin:16px 0 22px}
+.timer i{display:block;height:100%;background:var(--mute);width:100%}
+.timer.low i{background:var(--bad)}
+.qbox{background:var(--bg2);border-radius:22px;padding:clamp(20px,3.5vw,40px)}
+.tag{display:inline-block;font-size:14px;padding:4px 12px;border-radius:999px;background:var(--card);color:var(--mute);margin-bottom:12px}
+.q{font-size:clamp(21px,2.6vw,30px);line-height:1.25;font-weight:600;margin:0}
+.opts{margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;min-height:64px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:17px}
+.opt span{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--bg);font-weight:800;font-size:15px}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--acc);background:var(--acc);color:var(--acc-ink)}
+.opt.ok span{background:#fff;color:var(--acc-ink)}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 22%,var(--card))}
+.opt.dim{opacity:.55}
+.fb{margin-top:20px;padding:18px 20px;border-radius:14px;background:var(--bg);border-left:6px solid var(--acc)}
+.fb.no{border-left-color:var(--bad)}
+.fb b{font-size:19px}
+.fb p{margin:6px 0 0}
+.fb small{display:block;margin-top:8px;color:var(--mute);font-size:14px}
+.next{margin-top:18px}
+/* resultado */
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.big{font-size:clamp(64px,10vw,112px);font-weight:800;line-height:1;color:var(--acc)}
+.kpis{display:flex;flex-wrap:wrap;gap:28px;margin:18px 0 22px}
+.kpis b{display:block;font-size:30px;font-weight:800;line-height:1.1}.kpis small{color:var(--mute);font-size:14px}
+.cat{margin:6px 0 18px}
+.cat div{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.cat em{height:12px;border-radius:9px;background:var(--card);overflow:hidden;font-style:normal}
+.cat em i{display:block;height:100%;background:var(--acc)}
+.cat span:last-child{text-align:right;color:var(--mute)}
+.board{margin-top:clamp(28px,4vw,48px)}
+.board ol.rank{columns:2 300px;column-gap:40px}.board ol.rank li{break-inside:avoid}
+.panel{background:var(--bg2);border-radius:20px;padding:clamp(18px,3vw,30px)}
+ol.rank{list-style:none;margin:0;padding:0}
+ol.rank li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+ol.rank li:last-child{border-bottom:0}
+ol.rank li.me{color:var(--acc);font-weight:600}
+ol.rank .pos{font-weight:800}
+ol.rank .pts{font-weight:800}
+.rev{margin-top:28px}
+.rev article{padding:14px 0;border-top:1px solid var(--line)}
+.rev article p{margin:4px 0}
+.rev .yo{color:var(--bad)}
+.rev .ok{color:var(--acc)}
+footer{max-width:1240px;margin:0 auto;padding:22px max(5vw,16px) 36px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:760px){.hero,.res{grid-template-columns:minmax(0,1fr)}.art{max-height:260px;object-fit:cover}.opts{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><small>shopping</small><b>vila velha</b></div>
+  <div class="allos" aria-label="ALLOS">ALLOS</div>
+</header>
+
+<main>
+  <!-- Início -->
+  <section id="s-start">
+    <div class="hero">
+      <div>
+        <h1>Desafio Operações</h1>
+        <p class="mute">Quanto você sabe sobre o Shopping Vila Velha e as regras de obras das lojas? Até 15 perguntas por rodada. Responda rápido: acerto vale 100 pontos, até +50 pela velocidade e bônus por sequência.</p>
+        <label class="f" for="nome">Seu nome</label>
+        <input type="text" id="nome" maxlength="30" placeholder="Ex.: Ana – Operações" autocomplete="off">
+        <label class="f">Temas</label>
+        <div class="chips" id="cats"></div>
+        <label class="f">Quantidade de perguntas</label>
+        <div class="chips" id="qtd"></div>
+        <label class="f">Tempo por pergunta</label>
+        <div class="chips" id="tempo"></div>
+        <div class="row"><button class="go" id="btn-go">Começar desafio</button></div>
+        <p class="hint" id="pool-info"></p>
+      </div>
+      <svg class="art" viewBox="0 0 600 460" role="img" aria-label="Ilustração da fachada do Shopping Vila Velha com palmeiras">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a7a8c"/><stop offset="1" stop-color="#8fd3c8"/></linearGradient>
+          <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe8e6"/><stop offset="1" stop-color="#3f8f9c"/></linearGradient>
+          <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f6"/><stop offset="1" stop-color="#cfdcdc"/></linearGradient>
+          <clipPath id="c"><rect width="600" height="460" rx="20"/></clipPath>
+        </defs>
+        <g clip-path="url(#c)">
+          <rect width="600" height="460" fill="url(#sky)"/>
+          <circle cx="470" cy="90" r="46" fill="#e9fbe9" opacity=".55"/>
+          <path d="M0 250 Q150 225 300 240 T600 230 V460 H0Z" fill="#5fa9a6" opacity=".45"/>
+          <!-- prédio curvo -->
+          <path d="M60 300 V190 Q300 120 560 175 V300Z" fill="url(#wall)"/>
+          <path d="M60 300 V190 Q300 120 560 175 V190 Q300 140 60 205Z" fill="#00464b" opacity=".85"/>
+          <path d="M90 300 V225 Q300 168 535 208 V300Z" fill="url(#glass)"/>
+          <g stroke="#e9f4f3" stroke-width="3" opacity=".7">
+            <path d="M140 300V212M190 300V201M240 300V193M290 300V188M340 300V187M390 300V189M440 300V194M490 300V201"/>
+            <path d="M90 258 Q300 205 535 242"/>
+          </g>
+          <path d="M90 225 Q300 168 535 208 V222 Q300 184 90 240Z" fill="#fff" opacity=".35"/>
+          <!-- letreiro -->
+          <rect x="225" y="148" width="150" height="26" rx="6" fill="#00464b"/>
+          <text x="300" y="166" text-anchor="middle" font-family="Outfit,sans-serif" font-size="14" font-weight="600" fill="#fff">shopping vila velha</text>
+          <!-- entrada -->
+          <path d="M255 300 V258 Q300 246 345 258 V300Z" fill="#0b4e57"/>
+          <path d="M262 300 V262 Q300 252 338 262 V300" fill="none" stroke="#6cc680" stroke-width="3"/>
+          <!-- linha verde -->
+          <path d="M-10 330 Q200 290 610 320" stroke="#6cc680" stroke-width="5" fill="none"/>
+          <!-- chão -->
+          <path d="M0 330 Q200 300 600 322 V460 H0Z" fill="#0b5a4a"/>
+          <path d="M0 360 Q240 330 600 352 V460 H0Z" fill="#0e6b52"/>
+          <ellipse cx="300" cy="318" rx="300" ry="10" fill="#003a33" opacity=".35"/>
+          <!-- palmeiras -->
+          <g id="palm">
+            <path d="M0 0 Q6 -70 -4 -150" stroke="#5b4a32" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <g fill="#1f7a3e">
+              <path d="M-4 -150 Q-60 -170 -92 -128 Q-50 -150 -4 -146Z"/>
+              <path d="M-4 -150 Q50 -178 90 -135 Q46 -156 -4 -146Z"/>
+              <path d="M-4 -150 Q-30 -205 -76 -206 Q-36 -190 -6 -148Z"/>
+              <path d="M-4 -150 Q30 -210 72 -200 Q34 -190 -2 -148Z"/>
+              <path d="M-4 -150 Q-8 -200 6 -222 Q2 -190 0 -148Z"/>
+            </g>
+            <g fill="#2f9a50"><path d="M-4 -150 Q50 -178 90 -135 Q50 -165 -4 -150Z"/><path d="M-4 -150 Q30 -210 72 -200 Q30 -200 -4 -150Z"/></g>
+          </g>
+          <use href="#palm" transform="translate(70 395) scale(1.05)"/>
+          <use href="#palm" transform="translate(520 400) scale(1.15)"/>
+          <use href="#palm" transform="translate(170 360) scale(.7)"/>
+          <use href="#palm" transform="translate(440 355) scale(.65)"/>
+          <ellipse cx="70" cy="398" rx="40" ry="7" fill="#003a33" opacity=".4"/>
+          <ellipse cx="520" cy="403" rx="44" ry="7" fill="#003a33" opacity=".4"/>
+        </g>
+      </svg>
+    </div>
+    <div class="board panel">
+      <h2>Ranking da equipe</h2>
+      <p class="hint" id="h-status"></p>
+      <ol class="rank" id="h-rank"></ol>
+    </div>
+  </section>
+
+  <!-- Jogo -->
+  <section id="s-game" hidden>
+    <div class="top">
+      <div class="stat">
+        <div><small>Pergunta</small><b id="g-n">1/10</b></div>
+        <div><small>Pontos</small><b id="g-pts">0</b></div>
+        <div><small>Sequência</small><b id="g-seq">0</b></div>
+      </div>
+      <button class="ghost" id="btn-quit">Encerrar</button>
+    </div>
+    <div class="bar"><i id="g-bar" style="width:0"></i></div>
+    <div class="qbox">
+      <span class="tag" id="g-tag"></span>
+      <p class="q" id="g-q"></p>
+      <div class="timer" id="g-timer"><i id="g-time"></i></div>
+      <div class="opts" id="g-opts"></div>
+      <div id="g-fb"></div>
+      <button class="go next" id="btn-next" hidden>Próxima</button>
+    </div>
+    <p class="hint">Atalhos: teclas 1 a 4 para responder, Enter para avançar.</p>
+  </section>
+
+  <!-- Resultado -->
+  <section id="s-end" hidden>
+    <div class="res">
+      <div>
+        <h2 id="r-title"></h2>
+        <div class="big" id="r-pts"></div>
+        <div class="kpis" id="r-kpis"></div>
+        <h3>Acertos por tema</h3>
+        <div class="cat" id="r-cat"></div>
+        <div class="row"><button class="go" id="btn-again">Jogar de novo</button><button class="ghost" id="btn-home">Mudar temas</button></div>
+      </div>
+      <div class="panel">
+        <h2>Ranking da equipe</h2>
+        <p class="hint" id="r-save"></p>
+        <ol class="rank" id="r-rank"></ol>
+        <p class="hint" id="r-status"></p>
+        <button class="ghost" id="btn-clear" hidden>Zerar ranking</button>
+      </div>
+    </div>
+    <div class="rev" id="r-rev"></div>
+  </section>
+</main>
+
+
+<script>
+{
+/* ================================================================
+   DADOS GERAIS DO SHOPPING — confira e ajuste se mudou
+   ================================================================ */
+const SHOP = {
+  lojas: 'Mais de 250',
+  lojasErradas: ['Cerca de 120', 'Cerca de 400', 'Cerca de 180'],
+  abl: '71 mil m²',
+  vagas: 'Cerca de 4 mil'
+};
+
+const CATS = {
+  geral: 'O shopping',
+  regras: 'Obras e regras',
+  arq: 'Fachada e letreiro',
+  mez: 'Mezanino e estrutura',
+  pci: 'Incêndio e SPK',
+  ele: 'Elétrica',
+  mec: 'Ar e exaustão',
+  hid: 'Hidráulica, gás e manta'
+};
+
+/* Cada pergunta: c = tema, q = pergunta, o = opções (a primeira é a correta), e = explicação */
+const Q = [
+  // O shopping
+  {c:'geral', q:'Em qual cidade fica o Shopping Vila Velha?', o:['Vila Velha','Rio de Janeiro','Manaus','Lisboa'], e:'Fica em Vila Velha, no Espírito Santo. O nome já entrega!'},
+  {c:'geral', q:'Em qual estado fica o shopping?', o:['Espírito Santo','Bahia','Amazonas','Paraná'], e:'Espírito Santo (ES).'},
+  {c:'geral', q:'Qual empresa administra o Shopping Vila Velha?', o:['ALLOS','Padaria do Zé','NASA','Netflix'], e:'O shopping faz parte da ALLOS.'},
+  {c:'geral', q:'Em qual avenida fica o shopping?', o:['Av. Luciano das Neves','Av. Paulista','Av. Brasil (Rio)','Rua dos Bobos, nº 0'], e:'Av. Luciano das Neves, 2418, Centro de Vila Velha.'},
+  {c:'geral', q:'Aproximadamente quantas lojas o shopping tem?', o:[SHOP.lojas,'Só 5','Umas 12','Mais de 10 mil'], e:'O shopping tem '+SHOP.lojas.toLowerCase()+' lojas.'},
+  {c:'geral', q:'SPK é o apelido de qual equipamento?', o:['Sprinkler (chuveiro automático)','Speaker de música','Espaguete','Skate'], e:'SPK = Sprinkler, o chuveiro automático contra incêndio.'},
+  {c:'geral', q:'Qual é o canal oficial para o lojista mandar projetos?', o:['Portal do Lojista','Pombo-correio','Carta pelo correio','Grito no corredor'], e:'Tudo passa pelo Portal do Lojista.'},
+  {c:'geral', q:'O que significa a sigla EPI?', o:['Equipamento de Proteção Individual','Esfiha, Pastel e Igual','Entrada Para Idosos','Escada Para Incêndio'], e:'EPI = Equipamento de Proteção Individual: capacete, luva, bota…'},
+
+  // Obras e regras
+  {c:'regras', q:'Quem instala o tapume na frente da loja em obra?', o:['O shopping (empresa terceirizada)','O cliente que passar','O Papai Noel','Ninguém, fica aberto'], e:'O tapume é instalado pelo shopping, e o custo vai para a loja.'},
+  {c:'regras', q:'Pode encostar material de obra no tapume?', o:['Não, ele só serve para vedar','Sim, ele aguenta tudo','Só cimento','Só à noite'], e:'Nada pode ficar encostado no tapume: ele não aguenta esforço.'},
+  {c:'regras', q:'Serviço com solda é feito quando?', o:['Com o shopping fechado','No sábado à tarde, lotado','No horário do almoço','Durante o Natal'], e:'Solda, cola e tinta tóxica só com o shopping fechado, com a brigada acompanhando.'},
+  {c:'regras', q:'Qual doca funciona 24 horas?', o:['Doca D','Doca C','Doca Z','Nenhuma'], e:'Doca D: 24 h. Doca C: das 7h às 19h.'},
+  {c:'regras', q:'Pode ter geladeira e micro-ondas dentro da loja?', o:['Não, usa o refeitório do shopping','Sim, e uma churrasqueira também','Só no provador','Só na vitrine'], e:'Não pode. O lojista usa o refeitório do shopping.'},
+  {c:'regras', q:'Toda loja precisa ter qual destes itens de segurança?', o:['Botão de pânico','Piscina','Tobogã','Elevador panorâmico'], e:'Toda loja precisa de botão de pânico e alarme de intrusão.'},
+  {c:'regras', q:'Qual destas é uma "loja sensível"?', o:['Joalheria','Loja de meias','Banca de chiclete','Loja de balão'], e:'São sensíveis: joalheria, telefonia, bancos, lotéricas e câmbio.'},
+  {c:'regras', q:'A loja precisa ter um provador acessível para PCD?', o:['Sim, pelo menos um','Não precisa','Só no Natal','Só se o cliente pedir'], e:'Pelo menos 1 provador acessível, com 1,20 x 1,20 m.'},
+  {c:'regras', q:'Pode usar tijolo cerâmico na obra da loja?', o:['Não','Sim, à vontade','Só tijolo de Lego','Só no teto'], e:'Tijolo cerâmico não é permitido, por razões estruturais.'},
+
+  // Fachada e letreiro
+  {c:'arq', q:'O letreiro pode ocupar no máximo quanto da fachada?', o:['40%','100%, a fachada inteira','200%','1%'], e:'No máximo 40% da extensão da fachada.'},
+  {c:'arq', q:'Pode letreiro piscando, tipo pisca-pisca de Natal?', o:['Não, luz intermitente é proibida','Sim, quanto mais pisca melhor','Só em vermelho','Só no Carnaval'], e:'Luz intermitente é proibida no letreiro.'},
+  {c:'arq', q:'O que pode aparecer no letreiro da loja?', o:['Só o nome ou logotipo da loja','Propaganda de outras marcas','Número de telefone gigante','Meme do momento'], e:'Só o nome fantasia e/ou logotipo da loja.'},
+  {c:'arq', q:'A fachada da loja deve ser mais…', o:['Transparente (mínimo 75%)','Fechada, tipo cofre','Pintada de preto','Coberta de adesivo'], e:'A fachada precisa de no mínimo 75% de transparência.'},
+  {c:'arq', q:'A porta de entrada da loja abre para qual lado?', o:['Para dentro da loja','Para o corredor do mall','Para cima','Ela não abre'], e:'A porta abre somente para dentro da loja.'},
+  {c:'arq', q:'Como deve ser a porta de enrolar da fachada?', o:['Microperfurada (dá para ver dentro)','De madeira maciça','Pintada com grafite','Invisível'], e:'Microperfurada, modelo transvision.'},
+  {c:'arq', q:'Pode usar adesivo para revestir a fachada?', o:['Não','Sim, de unicórnio','Só no fim de semana','Só adesivo de time'], e:'Adesivo como revestimento de fachada não é permitido.'},
+
+  // Mezanino
+  {c:'mez', q:'Numa loja pequena (até 50 m²), o mezanino pode ter até…', o:['Metade da área (50%)','O dobro da loja','10 andares','Nada'], e:'Até 50 m², o mezanino pode ocupar até 50% da área.'},
+  {c:'mez', q:'E numa loja maior que 50 m²?', o:['Até 1/3 da área','A loja toda','Três vezes a loja','Um prédio inteiro'], e:'Acima de 50 m², o limite é 1/3 da área.'},
+  {c:'mez', q:'Pode escada caracol para subir ao mezanino?', o:['Não','Sim, é a única permitida','Só de corda','Só escorregador'], e:'Escada caracol, helicoidal e Santos Dumont são proibidas.'},
+  {c:'mez', q:'A escada do mezanino precisa de corrimão?', o:['Sim, é obrigatório','Não precisa','Só para criança','Só se chover'], e:'O corrimão é obrigatório, dos dois lados.'},
+  {c:'mez', q:'De que é feita a estrutura do mezanino?', o:['Metal (estrutura metálica)','Papelão','Bambu','Isopor'], e:'Mezanino e escada devem ser metálicos.'},
+  {c:'mez', q:'O mezanino pode ser compartilhado com a loja vizinha?', o:['Não, cada loja tem o seu','Sim, meio a meio','Só no domingo','Só se forem amigos'], e:'O mezanino fica totalmente dentro da loja: nada de dividir com o vizinho.'},
+
+  // Incêndio e SPK
+  {c:'pci', q:'Qual é a cor do bulbo do sprinkler na área de vendas?', o:['Vermelho','Rosa-choque','Furta-cor','Transparente'], e:'Bulbo vermelho (68 °C) na loja, amarelo na cozinha e verde perto de fornos.'},
+  {c:'pci', q:'De que cor é pintada a tubulação de sprinkler?', o:['Vermelha','Arco-íris','Rosa','Dourada'], e:'A rede de sprinkler é pintada de vermelho.'},
+  {c:'pci', q:'Qual tipo de extintor vai dentro da loja?', o:['ABC','XYZ','123','Balde de água'], e:'Extintor tipo ABC.'},
+  {c:'pci', q:'Pode colocar estante colada no bico de sprinkler?', o:['Não, precisa de 1 m livre','Sim, até encostar','Só caixa de papelão','Só bicho de pelúcia'], e:'É preciso deixar 1 m livre entre o bico e qualquer móvel ou estante.'},
+  {c:'pci', q:'A loja precisa ter detector de fumaça e alarme de incêndio?', o:['Sim, é obrigatório','Não precisa','Só no inverno','Só em loja de vela'], e:'O sistema de detecção e alarme (SDAI) é obrigatório em todas as lojas.'},
+  {c:'pci', q:'Quando o alarme de incêndio toca, o ar-condicionado da loja…', o:['Desliga sozinho','Liga no máximo','Toca música','Vira aquecedor'], e:'O ar é ligado à central de incêndio e desliga automaticamente.'},
+
+  // Elétrica
+  {c:'ele', q:'Qual é a cor do fio terra?', o:['Verde','Rosa','Dourado','Roxo'], e:'Terra: verde. Neutro: azul-claro. Retorno: amarelo.'},
+  {c:'ele', q:'Qual é a cor do fio neutro?', o:['Azul-claro','Verde-limão','Laranja','Marrom-chocolate'], e:'O neutro é azul-claro.'},
+  {c:'ele', q:'Pode usar lâmpada de neon na loja?', o:['Não, só LED','Sim, quanto mais melhor','Só neon rosa','Só na vitrine'], e:'Neon não é aceito: usa-se LED.'},
+  {c:'ele', q:'A loja precisa de iluminação de emergência?', o:['Sim, com 2 horas de autonomia','Não, usa a lanterna do celular','Só velas','Só no apagão'], e:'Obrigatória, com 2 horas de funcionamento.'},
+  {c:'ele', q:'Qual é a tensão da energia que chega na loja?', o:['380 V','12 V (de pilha)','5 V (de celular)','1 milhão de volts'], e:'Cada loja recebe 380 V, com 5 fios (3F+N+T).'},
+  {c:'ele', q:'Onde fica o quadro elétrico da loja?', o:['No térreo, em local de fácil acesso','Escondido no teto','Dentro do provador','Na vitrine'], e:'No piso térreo, de fácil acesso e sem obstrução.'},
+
+  // Ar e exaustão
+  {c:'mec', q:'Ar-condicionado com 10 anos ou mais deve…', o:['Ser trocado','Ganhar festa de aniversário','Ficar para sempre','Ser pintado'], e:'Equipamentos com 10 anos ou mais devem ser substituídos.'},
+  {c:'mec', q:'Qual é a temperatura de projeto dentro da loja?', o:['24 °C','5 °C (geladeira)','40 °C (sauna)','100 °C'], e:'24 °C, com variação de 1 °C para mais ou para menos.'},
+  {c:'mec', q:'Restaurante com fogão e fritadeira precisa de…', o:['Sistema de exaustão','Ventilador de mesa','Abrir a janela','Nada'], e:'Lojas com fogão, fritadeira, grill e afins precisam de exaustão mecânica completa.'},
+  {c:'mec', q:'Pode usar duto de PVC no ar-condicionado?', o:['Não','Sim, de cano de esgoto','Só de mangueira de jardim','Só de canudinho'], e:'Duto de PVC não é aceito.'},
+
+  // Hidráulica, gás e manta
+  {c:'hid', q:'De que cor é pintada a tubulação de gás?', o:['Amarela','Rosa','Azul-bebê','Branca com bolinhas'], e:'A tubulação de gás é aparente e pintada de amarelo.'},
+  {c:'hid', q:'Que gás chega no shopping?', o:['Gás natural canalizado','Gás hélio de balão','Gás de refrigerante','Botijão de 13 kg'], e:'Gás natural canalizado.'},
+  {c:'hid', q:'Pode aquecedor de água a gás na loja?', o:['Não, só elétrico','Sim, vários','Só no banheiro','Só no inverno'], e:'Aquecedores devem ser elétricos. A gás é proibido.'},
+  {c:'hid', q:'Loja com água (pia, banheiro) precisa de…', o:['Impermeabilização com manta','Tapete persa','Piscina','Nada'], e:'Lojas com instalação hidráulica precisam de manta impermeabilizante em toda a área.'},
+  {c:'hid', q:'O teste da manta é feito com…', o:['Lâmina de água por 72 horas','Um copo de água','Suco de laranja','Ninguém testa'], e:'Teste com lâmina de água por 72 horas, acompanhado pelo shopping.'},
+  {c:'hid', q:'Pode reaproveitar a manta da loja antiga?', o:['Não, faz nova','Sim, sempre','Só se for bonita','Só às sextas'], e:'Não pode: toda nova operação faz manta nova e novo teste.'},
+  {c:'hid', q:'Restaurante precisa de qual caixa na rede de esgoto?', o:['Caixa de gordura','Caixa de som','Caixa de bombom','Caixa-d\'água de 10 mil litros'], e:'Precisa de caixa de gordura em inox, fora da área de preparo de alimentos.'}
+];
+
+Q.forEach((x,i)=>x.id=i);
+
+const MAXQ = 15;
+const QTD = [{v:10,t:'10 rápidas'},{v:15,t:'15 perguntas'}];
+const TEMPO = [{v:20,t:'20 s'},{v:30,t:'30 s'},{v:0,t:'Sem tempo'}];
+const KEY = 'svv-quiz-ranking-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf = a => {a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let S;
+const fresh = () => ({screen:'start', name:'', saveMsg:'', cats:Object.keys(CATS), qtd:10, tempo:20, order:[], opts:[], i:0, pts:0, seq:0, best:0, ans:[], picked:null});
+
+const save = () => window.claude?.hot?.snapshot(() => S);
+
+/* ---------- ranking: online (db compartilhado) com reserva local ---------- */
+const getRank = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+const setRank = r => { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch {} };
+const num = v => Number.isFinite(+v) ? Math.round(+v) : 0;
+const ON = {db:null, uid:null, owner:false, ro:false, list:[], st:'loading'};
+const RO_MSG = 'Seu acesso ao quiz é só de leitura. Peça ao dono acesso de Contribuidor para entrar no ranking online.';
+function rankList(){
+  if (ON.st==='ok') return ON.list.map(d=>({key:d.id, n:d.n, p:num(d.p), h:num(d.h), t:num(d.t), k:num(d.plays)})).sort((a,b)=>b.p-a.p||b.h-a.h);
+  return getRank().map(x=>({key:String(x.id), n:x.n, p:num(x.p), h:num(x.h), t:num(x.t), k:0}));
+}
+function rankHTML(){
+  const r = rankList(), me = ON.st==='ok' ? ON.uid : String(S?.rankId||'');
+  return r.length ? r.slice(0,10).map((x,i)=>`<li class="${x.key===me?'me':''}"><span class="pos">${i+1}º</span><span>${esc(String(x.n||'Jogador').slice(0,30))} <small class="mute">· ${x.h}/${x.t}${x.k?` · ${x.k} partida${x.k>1?'s':''}`:''}</small></span><span class="pts">${x.p}</span></li>`).join('')
+    : '<li><span></span><span class="mute">Ainda sem partidas. Seja o primeiro!</span><span></span></li>';
+}
+function statusText(){
+  const n = ON.list.length;
+  return {
+    loading:'Carregando o ranking online…',
+    ok:`Ao vivo · ${n} jogador${n===1?'':'es'}. Vale a melhor pontuação de cada pessoa; o nome digitado fica visível para todos que abrem o quiz.`,
+    slow:'O ranking online ainda não respondeu. Por enquanto, mostrando o ranking deste aparelho.',
+    off:'Ranking deste aparelho. O ranking online funciona quando o quiz é aberto no Claude, com login.'
+  }[ON.st];
+}
+function drawRank(){
+  for (const [l,t] of [['h-rank','h-status'],['r-rank','r-status']]){ $(l).innerHTML = rankHTML(); $(t).textContent = statusText(); }
+  $('btn-clear').hidden = ON.st==='ok' ? !ON.owner : ON.st==='loading';
+}
+async function initOnline(){
+  if (!window.claude?.use){ ON.st='off'; drawRank(); return; }
+  const slow = setTimeout(()=>{ if (ON.st==='loading'){ ON.st='slow'; drawRank(); } }, 10000);
+  const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+  if (!db){ clearTimeout(slow); ON.st='off'; drawRank(); return; }
+  ON.db = db;
+  try { ON.uid = (await user?.id()) || null; ON.owner = (await user?.isOwner()) ?? false; if ((await user?.can('data.write')) === false) ON.ro = true; } catch {}
+  db.collection('scores').onSnapshot(snap=>{
+    ON.list = snap.docs.filter(d=>d.exists).map(d=>({id:d.id, ...d.data()}));
+    if (!snap.metadata.fromCache) clearTimeout(slow);
+    ON.st = 'ok'; drawRank();
+  }, ()=>{ clearTimeout(slow); ON.st = 'off'; ON.db = null; drawRank(); });
+}
+async function saveOnline(r){
+  const msg = t => { S.saveMsg = t; if (S.screen==='end') $('r-save').textContent = t; save(); };
+  if (!ON.db || !ON.uid){ msg(ON.st==='off' ? '' : 'Não deu para salvar no ranking online agora (sem conexão ou sem login).'); return; }
+  if (ON.ro){ msg(RO_MSG); return; }
+  const ref = ON.db.doc('scores/'+ON.uid);
+  for (let tent=0; tent<2; tent++){
+    try {
+      const snap = await ref.get();
+      const prev = snap.exists ? snap.data() : null;
+      const best = !prev || r.p > num(prev.p);
+      await ref.set({n:r.n, p:best?r.p:num(prev.p), h:best?r.h:num(prev.h), t:best?r.t:num(prev.t), plays:num(prev?.plays)+1, last:r.p, at:Date.now()});
+      msg(best ? (prev ? 'Novo recorde pessoal! Salvo no ranking online.' : 'Resultado salvo no ranking online.') : `Partida registrada. Seu recorde continua ${num(prev.p)} pontos.`);
+      return;
+    } catch(e){
+      if (e?.code==='invalid_argument'){ ON.ro = true; msg(RO_MSG); return; }
+      if (e?.code==='quota_exceeded'){ msg('O ranking online está cheio. Peça ao dono do quiz para zerá-lo.'); return; }
+      if (e?.code!=='unavailable' || tent) { msg('Não foi possível salvar no ranking online agora.'); return; }
+      await new Promise(ok=>setTimeout(ok, 800+Math.random()*800));
+    }
+  }
+}
+
+/* ---------- início ---------- */
+function pool(){ return Q.filter(q=>S.cats.includes(q.c)); }
+function drawStart(){
+  $('nome').value = S.name;
+  $('cats').innerHTML = Object.entries(CATS).map(([k,t])=>`<button class="chip" data-cat="${k}" aria-pressed="${S.cats.includes(k)}">${t}</button>`).join('');
+  $('qtd').innerHTML = QTD.map(o=>`<button class="chip" data-qtd="${o.v}" aria-pressed="${S.qtd===o.v}">${o.t}</button>`).join('');
+  $('tempo').innerHTML = TEMPO.map(o=>`<button class="chip" data-tempo="${o.v}" aria-pressed="${S.tempo===o.v}">${o.t}</button>`).join('');
+  const n = pool().length;
+  $('pool-info').textContent = n ? `${n} perguntas no banco desses temas; cada rodada sorteia até ${MAXQ}.` : 'Escolha pelo menos um tema.';
+  drawRank();
+  $('btn-go').disabled = !n;
+}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;const k=b.dataset.cat;S.cats=S.cats.includes(k)?S.cats.filter(x=>x!==k):[...S.cats,k];drawStart();save();});
+$('qtd').addEventListener('click',e=>{const b=e.target.closest('[data-qtd]');if(!b)return;S.qtd=+b.dataset.qtd;drawStart();save();});
+$('tempo').addEventListener('click',e=>{const b=e.target.closest('[data-tempo]');if(!b)return;S.tempo=+b.dataset.tempo;drawStart();save();});
+$('nome').addEventListener('input',e=>{S.name=e.target.value;save();});
+
+function start(){
+  S.name = $('nome').value.trim() || 'Jogador';
+  let p = shuf(pool());
+  p = p.slice(0, Math.min(S.qtd || MAXQ, MAXQ));
+  S.order = p.map(q=>q.id);
+  S.opts = p.map(q=>shuf([0,1,2,3]));
+  Object.assign(S,{i:0,pts:0,seq:0,best:0,ans:[],picked:null,screen:'game'});
+  show(); save();
+}
+$('btn-go').addEventListener('click',start);
+
+/* ---------- jogo ---------- */
+let tick=null, left=0, t0=0;
+function stopTimer(){ clearInterval(tick); tick=null; }
+function drawQ(){
+  const q = Q[S.order[S.i]], ord = S.opts[S.i], n = S.order.length;
+  $('g-n').textContent = `${S.i+1}/${n}`;
+  $('g-pts').textContent = S.pts;
+  $('g-seq').textContent = S.seq;
+  $('g-bar').style.width = (S.i/n*100)+'%';
+  $('g-tag').textContent = CATS[q.c];
+  $('g-q').textContent = q.q;
+  $('g-opts').innerHTML = ord.map((k,j)=>`<button class="opt" data-k="${k}"><span>${j+1}</span>${esc(q.o[k])}</button>`).join('');
+  $('g-fb').innerHTML = '';
+  $('btn-next').hidden = true;
+  $('g-timer').hidden = !S.tempo;
+  stopTimer();
+  if (S.picked !== null) { reveal(S.picked, true); return; }
+  if (S.tempo){
+    left = S.tempo; t0 = Date.now();
+    const el = $('g-time'), box = $('g-timer');
+    const upd = () => { left = Math.max(0, S.tempo - (Date.now()-t0)/1000); el.style.width = (left/S.tempo*100)+'%'; box.classList.toggle('low', left<=5); if(!left){ answer(-1); } };
+    upd(); tick = setInterval(upd, 100);
+  }
+}
+function answer(k){
+  if (S.picked !== null) return;
+  stopTimer();
+  const ok = k === 0;
+  let gain = 0;
+  if (ok){
+    S.seq++; S.best = Math.max(S.best,S.seq);
+    const speed = S.tempo ? Math.round(50*left/S.tempo) : 25;
+    gain = 100 + speed + (S.seq>=3 ? 25 : 0);
+  } else S.seq = 0;
+  S.pts += gain;
+  S.picked = k;
+  S.ans.push({id:S.order[S.i], k, ok, gain});
+  reveal(k, false); save();
+}
+function reveal(k, restoring){
+  const q = Q[S.order[S.i]], last = S.ans[S.ans.length-1] || {};
+  document.querySelectorAll('.opt').forEach(b=>{
+    const v = +b.dataset.k; b.disabled = true;
+    if (v===0) b.classList.add('ok'); else if (v===k) b.classList.add('no'); else b.classList.add('dim');
+  });
+  const ok = k===0;
+  const head = ok ? `Acertou! +${last.gain} pontos${S.seq>=3?' (bônus de sequência)':''}` : (k===-1 ? 'Tempo esgotado!' : 'Não foi dessa vez.');
+  $('g-fb').innerHTML = `<div class="fb ${ok?'':'no'}"><b>${head}</b><p>${esc(q.e)}</p></div>`;
+  $('g-pts').textContent = S.pts; $('g-seq').textContent = S.seq;
+  $('g-timer').hidden = true;
+  const nb = $('btn-next'); nb.hidden = false;
+  nb.textContent = S.i+1 < S.order.length ? 'Próxima' : 'Ver resultado';
+  if (!restoring) nb.focus({preventScroll:true});
+}
+$('g-opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)answer(+b.dataset.k);});
+function next(){
+  if (S.picked === null) return;
+  if (S.i+1 < S.order.length){ S.i++; S.picked=null; drawQ(); }
+  else finish();
+  save();
+}
+$('btn-next').addEventListener('click',next);
+$('btn-quit').addEventListener('click',()=>{ if(!S.ans.length){ stopTimer(); S.screen='start'; show(); save(); return; } finish(); save(); });
+document.addEventListener('keydown',e=>{
+  if (S.screen!=='game' || e.target.tagName==='INPUT') return;
+  if (/^[1-4]$/.test(e.key) && S.picked===null){ const b=document.querySelectorAll('.opt')[+e.key-1]; if(b) answer(+b.dataset.k); }
+  else if (e.key==='Enter' && S.picked!==null && document.activeElement!==$('btn-next')){ e.preventDefault(); next(); }
+});
+
+/* ---------- resultado ---------- */
+function finish(){
+  stopTimer();
+  const hits = S.ans.filter(a=>a.ok).length;
+  const r = getRank();
+  S.rankId = Date.now();
+  r.push({id:S.rankId, n:S.name, p:S.pts, h:hits, t:S.ans.length});
+  r.sort((a,b)=>b.p-a.p || b.h-a.h);
+  setRank(r.slice(0,50));
+  S.saveMsg = ON.db ? 'Salvando no ranking online…' : '';
+  S.screen='end'; show();
+  saveOnline({n:S.name.slice(0,30), p:S.pts, h:hits, t:S.ans.length});
+}
+function drawEnd(){
+  const n = S.ans.length, hits = S.ans.filter(a=>a.ok).length, pct = n ? Math.round(hits/n*100) : 0;
+  const msg = pct>=90 ? 'Mestre da operação!' : pct>=70 ? 'Mandou bem!' : pct>=50 ? 'Quase lá!' : 'Bora estudar mais!';
+  $('r-title').textContent = `${msg} ${S.name}`;
+  $('r-pts').textContent = S.pts + ' pts';
+  $('r-kpis').innerHTML = [[`${hits}/${n}`,'acertos'],[pct+'%','aproveitamento'],[S.best,'maior sequência']].map(([b,s])=>`<div><b>${b}</b><small>${s}</small></div>`).join('');
+  const by = {};
+  S.ans.forEach(a=>{const c=Q[a.id].c;by[c]=by[c]||[0,0];by[c][1]++;if(a.ok)by[c][0]++;});
+  $('r-cat').innerHTML = Object.entries(by).map(([c,[h,t]])=>`<div><span>${CATS[c]}</span><em><i style="width:${h/t*100}%"></i></em><span>${h}/${t}</span></div>`).join('');
+  $('r-save').textContent = S.saveMsg || '';
+  drawRank();
+  const wrong = S.ans.filter(a=>!a.ok);
+  $('r-rev').innerHTML = wrong.length ? `<h2>Para revisar</h2>` + wrong.map(a=>{const q=Q[a.id];return `<article><p><b>${esc(q.q)}</b></p><p class="yo">Sua resposta: ${a.k===-1?'tempo esgotado':esc(q.o[a.k])}</p><p class="ok">Correta: ${esc(q.o[0])}</p><p class="mute">${esc(q.e)}</p></article>`;}).join('') : '<h2>Gabarito perfeito, nada para revisar.</h2>';
+}
+$('btn-again').addEventListener('click',start);
+$('btn-home').addEventListener('click',()=>{S.screen='start';show();save();});
+$('btn-clear').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if (b.dataset.sure){
+    delete b.dataset.sure; b.textContent='Zerar ranking';
+    if (ON.st==='ok' && ON.owner){ b.disabled=true; (async()=>{ for (const d of ON.list){ try { await ON.db.doc('scores/'+d.id).delete(); } catch {} } b.disabled=false; })(); }
+    else { setRank([]); drawRank(); }
+  }
+  else { b.dataset.sure='1'; b.textContent='Clique de novo para confirmar'; setTimeout(()=>{delete b.dataset.sure;b.textContent='Zerar ranking';},4000); }
+});
+
+/* ---------- telas ---------- */
+function show(){
+  $('s-start').hidden = S.screen!=='start';
+  $('s-game').hidden = S.screen!=='game';
+  $('s-end').hidden = S.screen!=='end';
+  if (S.screen==='start') drawStart();
+  if (S.screen==='game') drawQ();
+  if (S.screen==='end') drawEnd();
+  window.scrollTo(0,0);
+}
+function boot(d){
+  S = Object.assign(fresh(), d && d.screen ? d : {});
+  if (S.screen==='game' && !S.order.length) S.screen='start';
+  if (!QTD.some(o=>o.v===S.qtd)) S.qtd = MAXQ;
+  show();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+initOnline();
+}
+</script>
+</body>
+</html>
